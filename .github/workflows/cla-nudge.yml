@@ -1,35 +1,25 @@
-# Posts a CLA request on PRs labeled `cla-needed`, then a reminder every 3 days
-# until the label is removed or swapped for `cla-received`.
-# The logic lives in FasterXML/jackson: .github/workflows/cla-nudge.yml
+# Initial rollout: every trigger previews decisions in the Actions summary.
+# After reviewing the preview, enable live posting in a follow-up change.
 name: CLA nudge
 
 on:
+  pull_request_target:
+    types: [labeled]
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
-    inputs:
-      dry-run:
-        description: 'Only log what would be posted'
-        type: boolean
-        default: true
-      simulate-now:
-        description: 'Testing only: ISO timestamp to treat as now, e.g. 2026-12-01T00:00:00Z'
-        type: string
-        default: ''
-      cutoff:
-        description: 'Test cutoff date'
-        type: string
-        default: '2026-11-07'
 
 permissions: {}
 
 jobs:
   cla-nudge:
+    if: github.event_name != 'pull_request_target' || github.event.label.name == 'cla-needed'
     permissions:
       contents: read
       issues: write
       pull-requests: write
-    uses: FasterXML/jackson/.github/workflows/cla-nudge.yml@d8c76c731377586f3adb04a61de1c3c788f0c924
+    uses: FasterXML/jackson/.github/workflows/cla-nudge.yml@9a0df2fd929fe99d3d8229a9dd6b5da654f6a7c5
     with:
-      dry-run: ${{ inputs.dry-run == true }}
-      simulate-now: ${{ inputs.simulate-now || '' }}
       interval-days: 3
-      skip-labeled-before: ${{ inputs.cutoff }}
+      skip-labeled-before: '2026-12-01'
+      dry-run: true
